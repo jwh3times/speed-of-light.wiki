@@ -1,21 +1,22 @@
 # Service acceptance run (2026-11-26)
 
-For [#35](https://github.com/jwh3times/speed-of-light/issues/35), from [#16](https://github.com/jwh3times/speed-of-light/issues/16) (branch `feat/16-windows-service`). This run checks the parts of the Windows service the hermetic tests can't reach. It uses **simulated GPUs only**: nothing here writes to your real GPU, so other tuning tools can stay open.
+For [#35](https://github.com/jwh3times/speed-of-light/issues/35), from [#16](https://github.com/jwh3times/speed-of-light/issues/16). PR #37 merged before this run, at the maintainer's word, and shipped in v0.2.0, so this checks the release. This run checks the parts of the Windows service the hermetic tests can't reach. It uses **simulated GPUs only**: nothing here writes to your real GPU, so other tuning tools can stay open.
 
 **Access needed:** an elevated PowerShell terminal (right-click it, then **Run as administrator**). Everything below runs in that terminal unless a step says otherwise.
 
 ## Steps
 
-1. **Build the branch.**
+1. **Get the release.** Download `speed-of-light-v0.2.0-windows-x64.zip` and `SHA256SUMS.txt` from the [v0.2.0 release](https://github.com/jwh3times/speed-of-light/releases/tag/v0.2.0) into one folder, then run this in it:
 
    ```powershell
-   cd C:\dev\speed-of-light
-   git switch feat/16-windows-service
-   cargo build --release
-   $env:Path = "$PWD\target\release;$env:Path"
+   (Get-FileHash .\speed-of-light-v0.2.0-windows-x64.zip -Algorithm SHA256).Hash.ToLower()   # compare with SHA256SUMS.txt
+   Expand-Archive .\speed-of-light-v0.2.0-windows-x64.zip -DestinationPath .
+   cd .\speed-of-light-v0.2.0-windows-x64
+   $env:Path = "$PWD;$env:Path"
+   sol-service --version   # sol-service 0.2.0
    ```
 
-   Or use the first release at 0.2.0 or later instead.
+   Or build `main` instead: `git switch main`, `git pull`, `cargo build --release`, then `$env:Path = "$PWD\target\release;$env:Path"`.
 
 2. **Install it with simulated GPUs.**
 
