@@ -6,6 +6,7 @@ For [#48](https://github.com/jwh3times/speed-of-light/issues/48), from [#17](htt
 - the installed service reading its own copy;
 - the service blocking writes when that copy is invalid;
 - a console run ignoring the copy in the state folder;
+- the config's `log_level` reaching the log;
 - uninstall removing it.
 
 It uses **simulated GPUs only**: nothing here writes to your real GPU, so other tuning tools can stay open.
@@ -16,14 +17,14 @@ Exact wording may differ slightly from the text below. A step passes when its ou
 
 ## Steps
 
-1. **Get a build with the service config.** Use the [v0.3.0 release](https://github.com/jwh3times/speed-of-light/releases/tag/v0.3.0), the #17 PR's merge. Download `speed-of-light-v0.3.0-windows-x64.zip` and `SHA256SUMS.txt` into one folder, then run this in that folder:
+1. **Get a build with the service config.** Use the [v0.3.2 release](https://github.com/jwh3times/speed-of-light/releases/tag/v0.3.2) or later. v0.3.0 was the #17 PR's merge, but its `sol fan auto` is blocked on unverified GPUs ([#51](https://github.com/jwh3times/speed-of-light/issues/51)), which fails step 6. Download `speed-of-light-v0.3.2-windows-x64.zip` and `SHA256SUMS.txt` into one folder, then run this in that folder:
 
    ```powershell
-   (Get-FileHash .\speed-of-light-v0.3.0-windows-x64.zip -Algorithm SHA256).Hash.ToLower()   # compare with SHA256SUMS.txt
-   Expand-Archive .\speed-of-light-v0.3.0-windows-x64.zip -DestinationPath .
-   cd .\speed-of-light-v0.3.0-windows-x64
+   (Get-FileHash .\speed-of-light-v0.3.2-windows-x64.zip -Algorithm SHA256).Hash.ToLower()   # compare with SHA256SUMS.txt
+   Expand-Archive .\speed-of-light-v0.3.2-windows-x64.zip -DestinationPath .
+   cd .\speed-of-light-v0.3.2-windows-x64
    $env:Path = "$PWD;$env:Path"
-   sol-service --version   # sol-service 0.3.0
+   sol-service --version   # sol-service 0.3.2
    Get-Content .\examples\config.toml   # the example ships in the zip
    ```
 
@@ -65,13 +66,10 @@ Exact wording may differ slightly from the text below. A step passes when its ou
 5. **The caps bind the startup profile.**
 
    ```powershell
-   Select-String "startup profile" "$env:ProgramData\SpeedOfLight\logs\sol-service.*.log" | Select-Object -Last 3
-   Select-String "DEBUG" "$env:ProgramData\SpeedOfLight\logs\sol-service.*.log" | Select-Object -First 1
+   Select-String "startup profile" "$env:ProgramData\SpeedOfLight\logs\sol-service.*" | Select-Object -Last 3
    ```
 
-   Expect:
-   - a `startup profile` line with `applied=false`: the 90 % power limit is over the 80 % cap, so it was refused, not lowered;
-   - at least one `DEBUG` line, which shows the config's `log_level` took effect.
+   Expect a `startup profile` line with `applied=false`, timestamped after step 4's install (the logs are kept across installs, so older lines can be from an earlier run). The 90 % power limit is over the 80 % cap, so it was refused, not lowered. Step 8b checks that `log_level` takes effect.
 
    Then, from any terminal, run `sol apply .\startup.toml` from the scratch folder. Expect a `rejected` line for the power limit that names the cap, and an `ok` line for the memory offset.
 
@@ -123,6 +121,27 @@ Exact wording may differ slightly from the text below. A step passes when its ou
    ```
 
    Expect `removed the previous startup profile`, the service running, and no rejection notice.
+
+8b. **`log_level` takes effect.** A service at `log_level = "warn"` must write no `INFO` lines. A WARN is needed to prove the log is still written, and a crash-guard trip gives one. Install with a memory offset in the startup profile, which arms the crash guard, then kill the service so Windows restarts it with the guard tripped:
+
+   ```powershell
+   Set-Content warn.toml "schema = 1`nallow_unverified = true`nlog_level = `"warn`""
+   Set-Content mem.toml "schema = 1`nname = `"mem only`"`n[target]`n[clocks]`nmemory_offset_mhz = 100"
+   Stop-Service SpeedOfLight
+   $t = (Get-Date).ToUniversalTime().ToString('yyyy-MM-ddTHH:mm:ss')
+   sol-service install --simulate 1 --config .\warn.toml --startup-profile .\mem.toml
+   sol status   # profile mem only
+   Stop-Process -Id (Get-CimInstance Win32_Service -Filter "Name='SpeedOfLight'").ProcessId -Force
+   Start-Sleep 5; sol status
+   Get-Content "$env:ProgramData\SpeedOfLight\logs\sol-service.*" | Where-Object { $_.Length -ge 19 -and $_.Substring(0, 19) -ge $t }
+   sol guard clear
+   ```
+
+   Expect:
+   - the first `sol status` shows `profile mem only`;
+   - after the kill, `sol status` answers again, with a notice that the startup profile was skipped because the crash guard tripped;
+   - the log lines since `$t` include a `WARN ... crash guard tripped` line and no `INFO` lines;
+   - `sol guard clear` prints `crash guard cleared`.
 
 9. **Uninstall removes the config.**
 

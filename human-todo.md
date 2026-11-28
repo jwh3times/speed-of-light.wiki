@@ -12,4 +12,4 @@ Actions only the maintainer can take, each with its issue. Pages keep their name
 | [GUI stack: Tauri or WinUI 3](GUI-Stack-Decision-2026-11-27) | [#22](https://github.com/jwh3times/speed-of-light/issues/22) | To do (decision) |
 | [Who may send writing requests over the pipe](Pipe-Write-Access-Decision-2026-11-27) | [#34](https://github.com/jwh3times/speed-of-light/issues/34) | To do (decision) |
 | [Owner-only docs for the service config](Owner-Docs-Service-Config-2026-11-27) | [#47](https://github.com/jwh3times/speed-of-light/issues/47) | Done 2026-11-27: PR #50, v0.3.1 |
-| [Service config acceptance run](Service-Config-Acceptance-Run-2026-11-27) | [#48](https://github.com/jwh3times/speed-of-light/issues/48) | Run 2026-11-28 on v0.3.0: every check passed except `sol fan auto` ([#51](https://github.com/jwh3times/speed-of-light/issues/51)); re-check that step once #51 is fixed |
+| [Service config acceptance run](Service-Config-Acceptance-Run-2026-11-27) | [#48](https://github.com/jwh3times/speed-of-light/issues/48) | Done 2026-11-28: every step passed on v0.3.2 (v0.3.0 found [#51](https://github.com/jwh3times/speed-of-light/issues/51), fixed in v0.3.2) |
