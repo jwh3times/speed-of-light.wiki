@@ -1,0 +1,153 @@
+# Service config acceptance run (2026-11-27)
+
+For [#48](https://github.com/jwh3times/speed-of-light/issues/48), from [#17](https://github.com/jwh3times/speed-of-light/issues/17). This run checks the parts of the service config that the hermetic tests can't reach:
+
+- install refusing a bad config before it changes anything;
+- the installed service reading its own copy;
+- the service blocking writes when that copy is invalid;
+- a console run ignoring the copy in the state folder;
+- uninstall removing it.
+
+It uses **simulated GPUs only**: nothing here writes to your real GPU, so other tuning tools can stay open.
+
+**Access needed:** an elevated PowerShell terminal (right-click it, then **Run as administrator**). Everything below runs in that terminal unless a step says otherwise. Start with the service not installed: `sol status` should say `the service is not installed`. If it is installed, run `sol-service uninstall` first.
+
+Exact wording may differ slightly from the text below. A step passes when its output says the same thing.
+
+## Steps
+
+1. **Get a build with the service config.** Use the first `v0.3.*` release, which is the #17 PR's merge. Download its zip and `SHA256SUMS.txt` from the [releases page](https://github.com/jwh3times/speed-of-light/releases) into one folder, then run this in that folder:
+
+   ```powershell
+   (Get-FileHash .\speed-of-light-v0.3.*-windows-x64.zip -Algorithm SHA256).Hash.ToLower()   # compare with SHA256SUMS.txt
+   Expand-Archive .\speed-of-light-v0.3.*-windows-x64.zip -DestinationPath .
+   cd .\speed-of-light-v0.3.*-windows-x64
+   $env:Path = "$PWD;$env:Path"
+   sol-service --version   # sol-service 0.3.*
+   Get-Content .\examples\config.toml   # the example ships in the zip
+   ```
+
+   Or build `main` instead: `git switch main`, `git pull`, `cargo build --release`, then `$env:Path = "$PWD\target\release;$env:Path"`.
+
+2. **Write the test files** in a scratch folder:
+
+   ```powershell
+   mkdir $env:TEMP\sol-config-run; cd $env:TEMP\sol-config-run
+   Set-Content config.toml "schema = 1`nmax_power_percent = 80`nallow_unverified = true`nlog_level = `"debug`""
+   Set-Content bad.toml "schema = 1`ntick_ms = 10"
+   Set-Content startup.toml "schema = 1`nname = `"over the cap`"`n[target]`n[power]`npercent = 90`n[clocks]`nmemory_offset_mhz = 100"
+   ```
+
+3. **Install refuses a bad config.**
+
+   ```powershell
+   sol-service install --simulate 1 --config .\bad.toml; $LASTEXITCODE
+   Get-Service SpeedOfLight
+   Test-Path "$env:ProgramData\SpeedOfLight\config.toml"
+   ```
+
+   Expect:
+   - an error naming `bad.toml` and `tick_ms = 10 must be in 250..=5000`, and a non-zero exit code;
+   - `Get-Service` finds no service;
+   - `Test-Path` prints `False`. Nothing was installed.
+
+4. **Install with the config and an over-the-cap startup profile.**
+
+   ```powershell
+   sol-service install --simulate 1 --config .\config.toml --startup-profile .\startup.toml
+   sc.exe qc SpeedOfLight
+   ```
+
+   Expect:
+   - a `service config:  copied from ...config.toml` line and a `startup profile: copied from ...startup.toml` line;
+   - in `qc`, a `BINARY_PATH_NAME` of exactly `"C:\Program Files\SpeedOfLight\sol-service.exe" service --simulate 1 --sim-load 0.6`, with no `--tick-ms`, `--log-level` or `--allow-unverified`.
+
+5. **The caps bind the startup profile.**
+
+   ```powershell
+   Select-String "startup profile" "$env:ProgramData\SpeedOfLight\logs\sol-service.*.log" | Select-Object -Last 3
+   Select-String "DEBUG" "$env:ProgramData\SpeedOfLight\logs\sol-service.*.log" | Select-Object -First 1
+   ```
+
+   Expect:
+   - a `startup profile` line with `applied=false`: the 90 % power limit is over the 80 % cap, so it was refused, not lowered;
+   - at least one `DEBUG` line, which shows the config's `log_level` took effect.
+
+   Then, from any terminal, run `sol apply .\startup.toml` from the scratch folder. Expect a `rejected` line for the power limit that names the cap, and an `ok` line for the memory offset.
+
+6. **An invalid installed copy blocks writes, and only writes.** Break the installed copy, then restart the service so it reads the file again:
+
+   ```powershell
+   Add-Content "$env:ProgramData\SpeedOfLight\config.toml" "tick_ms = 10"
+   Restart-Service SpeedOfLight
+   sol status
+   ```
+
+   Expect the service to stay running. Expect `sol status` to show the GPU, with a first notice like `! the service config was rejected, so writes are blocked: ...config.toml... tick_ms = 10 must be in 250..=5000. Fix it and run sol-service install --config again; sol reset and sol fan auto still work`.
+
+   Then:
+
+   ```powershell
+   sol apply .\startup.toml
+   sol fan fixed 60
+   sol fan auto
+   sol reset
+   ```
+
+   Expect:
+   - `apply` and `fan fixed` both refused, with the same reason;
+   - `fan auto` and `reset` both succeed.
+
+7. **A console run ignores the installed copy.**
+
+   ```powershell
+   Stop-Service SpeedOfLight
+   sol-service run --simulate 1
+   ```
+
+   It should start and say `Ctrl+C to stop`. In a second terminal, run `sol status`. Expect the simulated GPU with **no** "service config was rejected" notice. Press **Ctrl+C** in the first terminal.
+
+   Then name the broken copy explicitly:
+
+   ```powershell
+   sol-service run --simulate 1 --config "$env:ProgramData\SpeedOfLight\config.toml"; $LASTEXITCODE
+   ```
+
+   Expect it to exit at once, with an error naming `tick_ms = 10` and a non-zero exit code. A console run stops on a bad config instead of blocking writes.
+
+8. **Reinstalling fixes it.**
+
+   ```powershell
+   sol-service install --simulate 1 --config .\config.toml
+   sol status
+   ```
+
+   Expect `removed the previous startup profile`, the service running, and no rejection notice.
+
+9. **Uninstall removes the config.**
+
+   ```powershell
+   sol-service uninstall; $LASTEXITCODE
+   Test-Path "$env:ProgramData\SpeedOfLight\config.toml"
+   ```
+
+   Expect:
+   - `removed the service`, `installed with --simulate: no real GPU to reset` and exit code `0`;
+   - `Test-Path` prints `False`.
+
+## How to verify completion
+
+Comment on [#48](https://github.com/jwh3times/speed-of-light/issues/48) with the step numbers that passed, plus the output of any that didn't. Open a `bug` issue for each failure. #48 closes when every step passed.
+
+## Recovery
+
+If a step leaves the service stuck, run this in an elevated terminal:
+
+```powershell
+sc.exe stop SpeedOfLight
+sc.exe delete SpeedOfLight
+Remove-Item -Recurse -Force "C:\Program Files\SpeedOfLight"
+Remove-Item "$env:ProgramData\SpeedOfLight\config.toml", "$env:ProgramData\SpeedOfLight\startup-profile.toml" -ErrorAction SilentlyContinue
+```
+
+This is safe: the simulated install never changed your real GPU.
