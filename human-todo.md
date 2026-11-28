@@ -11,5 +11,5 @@ Actions only the maintainer can take, each with its issue. Pages keep their name
 | [Name and branding check](Name-And-Branding-Check-2026-11-27) | [#21](https://github.com/jwh3times/speed-of-light/issues/21) | To do (decision) |
 | [GUI stack: Tauri or WinUI 3](GUI-Stack-Decision-2026-11-27) | [#22](https://github.com/jwh3times/speed-of-light/issues/22) | To do (decision) |
 | [Who may send writing requests over the pipe](Pipe-Write-Access-Decision-2026-11-27) | [#34](https://github.com/jwh3times/speed-of-light/issues/34) | To do (decision) |
-| [Owner-only docs for the service config](Owner-Docs-Service-Config-2026-11-27) | [#47](https://github.com/jwh3times/speed-of-light/issues/47) | To do (after the #17 PR merges) |
-| [Service config acceptance run](Service-Config-Acceptance-Run-2026-11-27) | [#48](https://github.com/jwh3times/speed-of-light/issues/48) | To do (after the #17 PR is released) |
+| [Owner-only docs for the service config](Owner-Docs-Service-Config-2026-11-27) | [#47](https://github.com/jwh3times/speed-of-light/issues/47) | To do (the #17 PR has merged) |
+| [Service config acceptance run](Service-Config-Acceptance-Run-2026-11-27) | [#48](https://github.com/jwh3times/speed-of-light/issues/48) | To do (v0.3.0 is out) |

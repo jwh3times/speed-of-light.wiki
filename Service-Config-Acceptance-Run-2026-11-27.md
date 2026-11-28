@@ -16,14 +16,14 @@ Exact wording may differ slightly from the text below. A step passes when its ou
 
 ## Steps
 
-1. **Get a build with the service config.** Use the first `v0.3.*` release, which is the #17 PR's merge. Download its zip and `SHA256SUMS.txt` from the [releases page](https://github.com/jwh3times/speed-of-light/releases) into one folder, then run this in that folder:
+1. **Get a build with the service config.** Use the [v0.3.0 release](https://github.com/jwh3times/speed-of-light/releases/tag/v0.3.0), the #17 PR's merge. Download `speed-of-light-v0.3.0-windows-x64.zip` and `SHA256SUMS.txt` into one folder, then run this in that folder:
 
    ```powershell
-   (Get-FileHash .\speed-of-light-v0.3.*-windows-x64.zip -Algorithm SHA256).Hash.ToLower()   # compare with SHA256SUMS.txt
-   Expand-Archive .\speed-of-light-v0.3.*-windows-x64.zip -DestinationPath .
-   cd .\speed-of-light-v0.3.*-windows-x64
+   (Get-FileHash .\speed-of-light-v0.3.0-windows-x64.zip -Algorithm SHA256).Hash.ToLower()   # compare with SHA256SUMS.txt
+   Expand-Archive .\speed-of-light-v0.3.0-windows-x64.zip -DestinationPath .
+   cd .\speed-of-light-v0.3.0-windows-x64
    $env:Path = "$PWD;$env:Path"
-   sol-service --version   # sol-service 0.3.*
+   sol-service --version   # sol-service 0.3.0
    Get-Content .\examples\config.toml   # the example ships in the zip
    ```
 
