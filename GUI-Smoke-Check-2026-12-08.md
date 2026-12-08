@@ -1,6 +1,6 @@
 # GUI smoke check (2026-12-08)
 
-For [#72](https://github.com/jwh3times/speed-of-light/issues/72), from [#64](https://github.com/jwh3times/speed-of-light/issues/64). The GUI core has automated tests, but nothing tests the tray, the window as drawn, or Narrator. This page walks through them.
+For [#72](https://github.com/jwh3times/speed-of-light/issues/72), from [#64](https://github.com/jwh3times/speed-of-light/issues/64) (the tray and the dashboard, steps 1 to 12) and [#65](https://github.com/jwh3times/speed-of-light/issues/65) (the tuning panel, steps 13 to 18). The GUI core has automated tests, but nothing tests the tray, the window as drawn, or Narrator. This page walks through them.
 
 It uses **simulated GPUs only**: nothing here writes to your real GPU, so other tuning tools can stay open. Every step runs in an ordinary (not elevated) PowerShell terminal, except optional step 10.
 
@@ -12,13 +12,13 @@ Exact wording may differ slightly from the text below. A step passes when the sc
 
    ```powershell
    cd C:\dev\speed-of-light
-   git fetch origin; git switch feat/64-gui-skeleton; git pull
+   git fetch origin; git switch feat/65-gui-tuning-panel; git pull
    cargo build --release -p sol-gui -p sol-service -p sol-cli
    $env:Path = "$PWD\target\release;$env:Path"
-   sol-gui --version   # sol-gui 0.5.0
+   sol-gui --version   # sol-gui 0.6.0
    ```
 
-   After the merge, the first `v0.5.*` release zip works the same way: unzip it, `cd` into its folder, and put that folder on `$env:Path`.
+   After the merge, the first `v0.6.*` release zip works the same way: unzip it, `cd` into its folder, and put that folder on `$env:Path`.
 
 2. **Start a console service with simulated GPUs** in its own terminal, and leave it running:
 
@@ -36,7 +36,7 @@ Exact wording may differ slightly from the text below. A step passes when the sc
 
 4. **The tray.**
    - Hover over the icon. The tooltip reads `Speed of Light`, then one line per GPU: `Simulated GPU …: <temperature> °C, firmware control`.
-   - Right-click it. The menu has **Open** and **Quit**.
+   - Right-click it. The menu has **Open**, **Return to stock** and **Quit**.
    - Click **Open**, or left-click the icon. The window opens.
 
 5. **The dashboard shows every field.** For each simulated GPU, check that the card shows:
@@ -95,6 +95,67 @@ Exact wording may differ slightly from the text below. A step passes when the sc
 
     Turn Narrator off with **Ctrl+Win+Enter**.
 
+## The tuning panel (#65)
+
+These steps start from a fresh service and GUI. Quit the GUI from its tray menu, and stop any service still running from the steps above.
+
+13. **Start the service and the GUI, with a profile folder of their own.**
+    - First terminal, without `--allow-unverified`, so every write is Blocked as unverified:
+
+      ```powershell
+      sol-service run --simulate 2 --state-dir $env:TEMP\sol-gui-smoke --pipe \\.\pipe\sol-gui-smoke
+      ```
+
+    - Second terminal. Setting `APPDATA` here keeps the profiles this page saves out of your real profile folder:
+
+      ```powershell
+      $env:APPDATA = "$env:TEMP\sol-gui-smoke\appdata"
+      sol-gui --pipe \\.\pipe\sol-gui-smoke
+      ```
+
+    - Open the window. The header has a **GPU** picker, showing `Simulated GPU 0 (sim:0)`, and a **Return to stock** button. Under it are two tabs, **Dashboard** and **Tuning**. Left and right arrows move between the tabs.
+
+14. **A draft, its sliders, and Blocked.**
+    - Open **Tuning**. Type `smoke` in **New profile** and click **Start**. The box empties, and a draft named **smoke** appears, marked `Not saved yet`, targeting only `Simulated GPU 0 (sim:0)`.
+    - Each control says where its slider stops: the power limit `From 32 % to 109 %: the driver's range.`, the core offset `From -1000 MHz to +1000 MHz`. Drag a slider past its end, or type a number past it: it stops there.
+    - Switch the power limit to watts. The value converts (90 % becomes 288 W), and the bounds read in watts.
+    - Set the power limit to 90 % and the core offset to +100 MHz, then click **Apply**. A result box shows `Applied "smoke" in part`, with each item **Blocked** and its explanation, `Not written: the compatibility matrix has no verified entry for this on your driver and card…`.
+    - Click **Open the hardware-report guide**. Your browser opens the project's hardware-report form on GitHub. Close it without submitting.
+
+15. **Apply anyway, once.**
+    - Click **Apply anyway…**. A dialog titled `Apply anyway?` names the GPU, the items, the driver, and the risk. **Cancel** has the focus: pressing **Enter** cancels and writes nothing.
+    - Click **Apply anyway…** again, then **Apply anyway, once**. The result now reads `Applied "smoke"`, `Every item is in effect.` On **Dashboard**, GPU 0's power limit reads 288.0 W.
+    - Click **Apply** again. The items come back **Blocked**: the opt-in wasn't remembered.
+
+16. **Return to stock.**
+    - With `sim:0` picked, click **Return to stock** in the header, on either tab. It doesn't ask. The result reads `Returned to stock` for `Simulated GPU 0 (sim:0)` only, every item **Applied**. GPU 0's power limit is back to 320.0 W.
+    - Repeat steps 14 and 15 to tune GPU 0 again. Then right-click the tray icon and choose **Return to stock**. Both GPUs go back to stock. The window doesn't open, because everything was applied.
+
+17. **Save, a hand-edited file, Close and Quit.**
+    - Click **Save**. The draft reads `Saved in smoke.toml`. Open `$env:TEMP\sol-gui-smoke\appdata\SpeedOfLight\profiles\smoke.toml` in Notepad, add the line `# my note` at the top, and save it.
+    - Move the core offset slider, and click **Save**. A dialog asks `Overwrite smoke.toml?` and offers **Overwrite**, **Save as copy** and **Cancel**. Choose **Save as copy**. The draft now reads `Saved in smoke (copy).toml`, and `smoke.toml` still holds your note.
+    - Move a slider again, and click **Close profile**. A dialog asks `Close smoke without saving?`. Choose **Cancel**: the draft stays.
+    - Right-click the tray icon and choose **Quit**. The window opens on `Quit with unsaved changes?`. Choose **Cancel**: the GUI keeps running.
+
+18. **Not enforced, several GPUs, and the themes.**
+    - Quit the GUI (step 17's question: **Quit and discard them**), and stop the service. Start the service with GPUs that ignore writes, and the opt-in, so nothing is Blocked:
+
+      ```powershell
+      sol-service run --simulate 2 --sim-ignore-writes --allow-unverified --state-dir $env:TEMP\sol-gui-smoke --pipe \\.\pipe\sol-gui-smoke
+      ```
+
+    - Put a profile for every GPU in the folder, and start the GUI as in step 13:
+
+      ```powershell
+      Set-Content $env:TEMP\sol-gui-smoke\appdata\SpeedOfLight\profiles\every.toml "schema = 1`nname = `"every`"`n[clocks]`ncore_offset_mhz = 100"
+      ```
+
+    - On **Tuning**, pick **every** under **Profile**, click **Open**, then **Apply**. A dialog asks `Apply to 2 GPUs?`, naming both. Choose **Apply to all of them**.
+    - The result reads `Applied "every" in part`. Each GPU shows **Not enforced**: core offset +100 MHz, `Not in effect: the driver accepted the value but reads back a different one…`, with **Wanted** `+100 MHz` and **Reads back** `+0 MHz`.
+    - Repeat step 9's light, dark and contrast-theme changes on this screen, with the result box showing and a dialog open. Everything stays readable, and the focus ring stays visible.
+    - With Narrator on (step 12): **Tab** reaches each slider and number box, which are read with their names and values; **Apply** announces the result's title once; and a dialog is read with its title and text when it opens.
+
+
 ## Known gaps, not failures
 
 - A second launch with a different `--pipe` opens the first instance's window, still on the first pipe.
@@ -104,4 +165,4 @@ Exact wording may differ slightly from the text below. A step passes when the sc
 
 Every step passed, or failed with a `bug` issue filed for each failure. Record the result as a comment on [#72](https://github.com/jwh3times/speed-of-light/issues/72), and say which optional steps were skipped. Then mark this page done in [human-todo](human-todo).
 
-Clean up: `Remove-Item -Recurse $env:TEMP\sol-gui-smoke`.
+Clean up: `Remove-Item -Recurse $env:TEMP\sol-gui-smoke` (which also holds step 13's profile folder).

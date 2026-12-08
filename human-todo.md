@@ -13,5 +13,5 @@ Actions only the maintainer can take, each with its issue. Pages keep their name
 | [Who may send writing requests over the pipe](Pipe-Write-Access-Decision-2026-11-27) | [#34](https://github.com/jwh3times/speed-of-light/issues/34) | To do (decision) |
 | [Owner-only docs for the service config](Owner-Docs-Service-Config-2026-11-27) | [#47](https://github.com/jwh3times/speed-of-light/issues/47) | Done 2026-11-27: PR #50, v0.3.1 |
 | [Service config acceptance run](Service-Config-Acceptance-Run-2026-11-27) | [#48](https://github.com/jwh3times/speed-of-light/issues/48) | Done 2026-11-28: every step passed on v0.3.2 (v0.3.0 found [#51](https://github.com/jwh3times/speed-of-light/issues/51), fixed in v0.3.2) |
-| [GUI smoke check](GUI-Smoke-Check-2026-12-08) | [#72](https://github.com/jwh3times/speed-of-light/issues/72) | To do |
-| [Owner-only docs for the GUI skeleton](Owner-Docs-GUI-Skeleton-2026-12-08) | [#73](https://github.com/jwh3times/speed-of-light/issues/73) | To do (#64 merged in v0.5.0) |
+| [GUI smoke check](GUI-Smoke-Check-2026-12-08) | [#72](https://github.com/jwh3times/speed-of-light/issues/72) | To do (steps 13 to 18 cover #65's tuning panel) |
+| [Owner-only docs for the GUI skeleton](Owner-Docs-GUI-Skeleton-2026-12-08) | [#73](https://github.com/jwh3times/speed-of-light/issues/73) | To do (#64 merged in v0.5.0; #65's rows wait for its merge) |
