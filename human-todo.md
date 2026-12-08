@@ -9,7 +9,7 @@ Actions only the maintainer can take, each with its issue. Pages keep their name
 | [Write self-test on the RTX 3080 Ti](Hardware-Selftest-RTX-3080-Ti-2026-11-27) | [#14](https://github.com/jwh3times/speed-of-light/issues/14) | To do |
 | [Recruit hardware testers](Recruit-Hardware-Testers-2026-11-27) | [#15](https://github.com/jwh3times/speed-of-light/issues/15) | To do (best after #14) |
 | [Name and branding check](Name-And-Branding-Check-2026-11-27) | [#21](https://github.com/jwh3times/speed-of-light/issues/21) | To do (decision) |
-| [GUI stack: Tauri or WinUI 3](GUI-Stack-Decision-2026-11-27) | [#22](https://github.com/jwh3times/speed-of-light/issues/22) | To do (decision) |
+| [GUI stack: Tauri or WinUI 3](GUI-Stack-Decision-2026-11-27) | [#22](https://github.com/jwh3times/speed-of-light/issues/22) | Done 2026-12-08: Tauri, ADR 0004 (v0.3.11) |
 | [Who may send writing requests over the pipe](Pipe-Write-Access-Decision-2026-11-27) | [#34](https://github.com/jwh3times/speed-of-light/issues/34) | To do (decision) |
 | [Owner-only docs for the service config](Owner-Docs-Service-Config-2026-11-27) | [#47](https://github.com/jwh3times/speed-of-light/issues/47) | Done 2026-11-27: PR #50, v0.3.1 |
 | [Service config acceptance run](Service-Config-Acceptance-Run-2026-11-27) | [#48](https://github.com/jwh3times/speed-of-light/issues/48) | Done 2026-11-28: every step passed on v0.3.2 (v0.3.0 found [#51](https://github.com/jwh3times/speed-of-light/issues/51), fixed in v0.3.2) |
