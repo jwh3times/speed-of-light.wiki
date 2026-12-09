@@ -8,17 +8,17 @@ Exact wording may differ slightly from the text below. A step passes when the sc
 
 ## Steps
 
-1. **Get a build.** #65 merged in v0.6.0 (the branch is gone), so build `main`. Steps 19 to 24 need #66 too: until its PR merges (as v0.8.0), build its branch, `feat/66-fan-curve-editor`, instead of `main`.
+1. **Get a build.** #65 merged in v0.6.0 and #66 in v0.8.0 (both branches are gone), so build `main`.
 
    ```powershell
    cd C:\dev\speed-of-light
    git switch main; git pull
    cargo build --release -p sol-gui -p sol-service -p sol-cli
    $env:Path = "$PWD\target\release;$env:Path"
-   sol-gui --version   # sol-gui 0.7.0 or later; 0.8.0 or later for steps 19 to 24
+   sol-gui --version   # sol-gui 0.8.0 or later
    ```
 
-   A release zip, [v0.6.0](https://github.com/jwh3times/speed-of-light/releases/tag/v0.6.0) or later, works the same way: unzip it, `cd` into its folder, and put that folder on `$env:Path`.
+   A release zip, [v0.8.0](https://github.com/jwh3times/speed-of-light/releases/tag/v0.8.0) or later, works the same way: unzip it, `cd` into its folder, and put that folder on `$env:Path`.
 
 2. **Start a console service with simulated GPUs** in its own terminal, and leave it running:
 
