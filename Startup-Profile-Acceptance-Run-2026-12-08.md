@@ -17,14 +17,14 @@ Exact wording may differ slightly from the text below. A step passes when its ou
 
 ## Steps
 
-1. **Get a build with `set-startup-profile`.** Use the first `v0.7.*` release, the #63 PR's merge. Download its `speed-of-light-v0.7.<n>-windows-x64.zip` and `SHA256SUMS.txt` into one folder, then run this in that folder, with `<n>` filled in:
+1. **Get a build with `set-startup-profile`.** Use the [v0.7.0 release](https://github.com/jwh3times/speed-of-light/releases/tag/v0.7.0), the #63 PR's merge, or later. Download `speed-of-light-v0.7.0-windows-x64.zip` and `SHA256SUMS.txt` into one folder, then run this in that folder:
 
    ```powershell
-   (Get-FileHash .\speed-of-light-v0.7.<n>-windows-x64.zip -Algorithm SHA256).Hash.ToLower()   # compare with SHA256SUMS.txt
-   Expand-Archive .\speed-of-light-v0.7.<n>-windows-x64.zip -DestinationPath .
-   cd .\speed-of-light-v0.7.<n>-windows-x64
+   (Get-FileHash .\speed-of-light-v0.7.0-windows-x64.zip -Algorithm SHA256).Hash.ToLower()   # compare with SHA256SUMS.txt
+   Expand-Archive .\speed-of-light-v0.7.0-windows-x64.zip -DestinationPath .
+   cd .\speed-of-light-v0.7.0-windows-x64
    $env:Path = "$PWD;$env:Path"
-   sol-service --version   # sol-service 0.7.<n>
+   sol-service --version   # sol-service 0.7.0
    sol-service set-startup-profile --help
    ```
 

@@ -6,7 +6,7 @@ For [#73](https://github.com/jwh3times/speed-of-light/issues/73), from [#64](htt
 
 ## Steps
 
-1. Wait for the #65 PR to merge (#64's already has), then branch from an up-to-date `main`: `git switch main`, `git pull`, `git switch -c docs/gui-prd-statuses`. If you'd rather not wait, do it now with only #64's rows, and add #65's after it merges.
+1. Both PRs have merged (#64 in v0.5.0, #65 in v0.6.0). Branch from an up-to-date `main`: `git switch main`, `git pull`, `git switch -c docs/gui-prd-statuses`. The edits for [#79](Owner-Docs-Set-Startup-Profile-2026-12-08) can go in the same branch.
 2. In `docs/PRD.md` §7.8, change the Status column of these rows. The text below is a suggestion; use the wording the PRD's other rows use for done and partial items.
 
    | ID | Now | Suggested |
