@@ -1,6 +1,6 @@
 # GUI smoke check (2026-12-08)
 
-For [#72](https://github.com/jwh3times/speed-of-light/issues/72), from [#64](https://github.com/jwh3times/speed-of-light/issues/64) (the tray and the dashboard, steps 1 to 12) and [#65](https://github.com/jwh3times/speed-of-light/issues/65) (the tuning panel, steps 13 to 18). The GUI core has automated tests, but nothing tests the tray, the window as drawn, or Narrator. This page walks through them.
+For [#72](https://github.com/jwh3times/speed-of-light/issues/72), from [#64](https://github.com/jwh3times/speed-of-light/issues/64) (the tray and the dashboard, steps 1 to 12) [#65](https://github.com/jwh3times/speed-of-light/issues/65) (the tuning panel, steps 13 to 18) and [#66](https://github.com/jwh3times/speed-of-light/issues/66) (the fan-curve editor, steps 19 to 24). The GUI core has automated tests, but nothing tests the tray, the window as drawn, or Narrator. This page walks through them.
 
 It uses **simulated GPUs only**: nothing here writes to your real GPU, so other tuning tools can stay open. Every step runs in an ordinary (not elevated) PowerShell terminal, except optional step 10.
 
@@ -8,14 +8,14 @@ Exact wording may differ slightly from the text below. A step passes when the sc
 
 ## Steps
 
-1. **Get a build.** #65 merged in v0.6.0 (the branch is gone), so build `main`:
+1. **Get a build.** #65 merged in v0.6.0 (the branch is gone), so build `main`. Steps 19 to 24 need #66 too: until its PR merges (as v0.8.0), build its branch, `feat/66-fan-curve-editor`, instead of `main`.
 
    ```powershell
    cd C:\dev\speed-of-light
    git switch main; git pull
    cargo build --release -p sol-gui -p sol-service -p sol-cli
    $env:Path = "$PWD\target\release;$env:Path"
-   sol-gui --version   # sol-gui 0.7.0 or later
+   sol-gui --version   # sol-gui 0.7.0 or later; 0.8.0 or later for steps 19 to 24
    ```
 
    A release zip, [v0.6.0](https://github.com/jwh3times/speed-of-light/releases/tag/v0.6.0) or later, works the same way: unzip it, `cd` into its folder, and put that folder on `$env:Path`.
@@ -155,6 +155,55 @@ These steps start from a fresh service and GUI. Quit the GUI from its tray menu,
     - Repeat step 9's light, dark and contrast-theme changes on this screen, with the result box showing and a dialog open. Everything stays readable, and the focus ring stays visible.
     - With Narrator on (step 12): **Tab** reaches each slider and number box, which are read with their names and values; **Apply** announces the result's title once; and a dialog is read with its title and text when it opens.
 
+
+## The fan-curve editor (#66)
+
+These steps start from a fresh service and GUI again. Quit the GUI from its tray menu, and stop the service from step 18.
+
+19. **Start the service with the opt-in, so the fans aren't Blocked, and a draft.**
+    - First terminal:
+
+      ```powershell
+      sol-service run --simulate 2 --allow-unverified --state-dir $env:TEMP\sol-gui-smoke --pipe \\.\pipe\sol-gui-smoke
+      ```
+
+    - Second terminal: start the GUI as in step 13. Open **Tuning**, start a new profile named `fans`, and find its **Fans** box.
+    - It offers four choices: **Leave as they are** (chosen), **Firmware control**, **Fixed duty** and **Curve**. Under them: `Not set: applying it leaves the fans as they are.`
+
+20. **A curve, and the mouse.**
+    - Choose **Curve**. A graph appears, temperature across (20 °C to 100 °C) and duty up (0 % to 100 %), with four points at 40 °C 30 %, 60 °C 45 %, 75 °C 70 % and 85 °C 100 %.
+    - The graph shows, and the lines under it say:
+      - a dashed floor at 30 %, with the area below it shaded: `The driver's minimum duty is 30 %: anything lower runs at 30 %.`;
+      - a shaded band from 88 °C to the right edge, marked `100 %`: `From 88 °C the fans run at 100 %: your critical temperature of 90 °C, lowered to the GPU's slowdown temperature.`;
+      - a dotted vertical line with a dot, at GPU 0's temperature and fan duty: `Simulated GPU 0 (sim:0) now: <temperature>, fans at <duty>.` The line moves as the simulated GPU warms or cools.
+    - Drag the 60 °C point up and right. It follows the mouse in whole degrees and percent, and stops at its neighbours: it can't pass 74 °C or go above 70 %. Let go: it stays there.
+    - Drag the 40 °C point below the floor, to 20 %. It's drawn dashed, because the fans run at 30 % there.
+    - Click empty space just under the line, between the first two points. A point is added there.
+    - Click empty space high up, between 60 °C and 75 °C, far above the line. Nothing is added. The error line under the header reads `The service would refuse that: fan curve: point <n>: duty must not decrease as temperature rises.`, and the curve stays as it was.
+
+21. **The keyboard.**
+    - **Tab** to a point (it gets a focus ring) and press the arrow keys: **Left** and **Right** move it 1 °C, **Up** and **Down** 1 %, and with **Shift** 5.
+    - Press **Right** until it would pass the next point. The move is refused: `The service would refuse that: fan curve: point <n>: temperatures must strictly increase.`
+    - Press **Insert**: a point is added after it, halfway to the next, on the curve. Press **Delete**: the focused point goes. **Add a point after the selected one** and **Remove the selected point** do the same.
+    - Delete points until two are left, then press **Delete** once more. It's refused: `The service would refuse that: fan curve: a fan curve needs at least 2 points.`
+
+22. **Advanced, and Save.**
+    - Open **Advanced**. It has **Hysteresis** 3 °C, **Ramp-down rate** 10 % a second, **Ramp-up rate** empty (`unlimited`), **Critical temperature** 90 °C and **Sensor-failure threshold** 3 readings, each with a line saying what it does.
+    - Set **Critical temperature** to 80 and press **Tab**. The band moves to start at 80 °C: `From 80 °C the fans run at 100 %: the critical temperature.`
+    - Set **Hysteresis** to 25. It's refused, `The service would refuse that: fan.tuning.hysteresis must be in 0..=20 °C.`, and the box goes back to 3.
+    - Set **Ramp-up rate** to 20, then click **Save**. Open `$env:TEMP\sol-gui-smoke\appdata\SpeedOfLight\profiles\fans.toml` in Notepad: `[fan]` has `mode = "curve"` and the points as drawn, and `[fan.tuning]` holds `critical_temp = 80.0` and `ramp_up_per_sec = 20.0`.
+
+23. **Apply, and the fan mode on the dashboard.**
+    - Click **Apply**. The result lists `fan curve`, **Applied**.
+    - On **Dashboard**, GPU 0's **Fan mode** reads `curve, now <duty>`, and its fans' duty follows the curve as the temperature moves. GPU 1 still reads `firmware control`.
+    - Back on **Tuning**, choose **Fixed duty**. A slider appears at 50 %, with the driver's-minimum line under it. Set it to 65 and click **Apply**: the dashboard reads `fixed at 65 %`.
+    - Choose **Firmware control** and click **Apply**: the dashboard reads `firmware control`.
+    - Choose **Curve** again: the curve you edited comes back, not the default one.
+    - Click **Return to stock** in the header: GPU 0 reads `firmware control`.
+
+24. **Themes and Narrator on the editor.**
+    - Repeat step 9's light, dark and contrast-theme changes with the curve showing. The line, the points, the floor, the band and the marker stay visible in each, and a focused point's ring shows.
+    - With Narrator on (step 12): **Tab** to a point. Narrator reads it as a curve point, for example `Point 2 of 4: 60 °C, 45 %`; the point below the floor adds `runs at 30 % (the driver's minimum)`. Moving it with the arrow keys reads the new values. A refused move is announced.
 
 ## Known gaps, not failures
 
