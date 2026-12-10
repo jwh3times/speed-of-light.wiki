@@ -1,18 +1,18 @@
 # Owner-only docs for the GUI skeleton (2026-12-08)
 
-For [#73](https://github.com/jwh3times/speed-of-light/issues/73), from [#64](https://github.com/jwh3times/speed-of-light/issues/64), [#65](https://github.com/jwh3times/speed-of-light/issues/65) and [#66](https://github.com/jwh3times/speed-of-light/issues/66), the first three tickets of spec [#23](https://github.com/jwh3times/speed-of-light/issues/23). #64 adds `sol-gui.exe`, the tray client with a dashboard; #65 adds its tuning panel, item-by-item apply results and Return to stock; #66 adds the fan-curve editor. `docs/PRD.md` is owner-only, so the agent didn't edit it.
+For [#73](https://github.com/jwh3times/speed-of-light/issues/73), from [#64](https://github.com/jwh3times/speed-of-light/issues/64), [#65](https://github.com/jwh3times/speed-of-light/issues/65), [#66](https://github.com/jwh3times/speed-of-light/issues/66) and [#67](https://github.com/jwh3times/speed-of-light/issues/67), the first four tickets of spec [#23](https://github.com/jwh3times/speed-of-light/issues/23). #64 adds `sol-gui.exe`, the tray client with a dashboard; #65 adds its tuning panel, item-by-item apply results and Return to stock; #66 adds the fan-curve editor; #67 adds the profile manager and the elevated actions. `docs/PRD.md` is owner-only, so the agent didn't edit it.
 
 **Access needed:** write access to the repository. This is a docs-only change, which the flow exempts from needing an issue.
 
 ## Steps
 
-1. All three PRs have merged (#64 in v0.5.0, #65 in v0.6.0, #66 in v0.8.0). Branch from an up-to-date `main`: `git switch main`, `git pull`, `git switch -c docs/gui-prd-statuses`. The edits for [#79](Owner-Docs-Set-Startup-Profile-2026-12-08) can go in the same branch.
+1. All four PRs have merged (#64 in v0.5.0, #65 in v0.6.0, #66 in v0.8.0, #67 in v0.9.0). Branch from an up-to-date `main`: `git switch main`, `git pull`, `git switch -c docs/gui-prd-statuses`. The edits for [#79](Owner-Docs-Set-Startup-Profile-2026-12-08) can go in the same branch.
 2. In `docs/PRD.md` §7.8, change the Status column of these rows. The text below is a suggestion; use the wording the PRD's other rows use for done and partial items.
 
    | ID | Now | Suggested |
    | --- | --- | --- |
    | GUI-1 | Planned (M2) | Done: `sol-gui` runs unelevated and talks to the service only over the pipe (#64) |
-   | GUI-2 | Planned (M2) | Done (once #67 merges; in part before that): the dashboard (#64), the tuning panel for the power limit and clock offsets, with named profile drafts saved as TOML (#65), the drag-the-points fan curve editor with its Advanced tuning section (#66, merged in v0.8.0), and the profile manager: create, rename, duplicate, delete and apply, the tray's *Apply profile* menu, and *Use at startup* / *Clear* through one administrator prompt (#67) |
+   | GUI-2 | Planned (M2) | Done: the dashboard (#64), the tuning panel for the power limit and clock offsets, with named profile drafts saved as TOML (#65), the drag-the-points fan curve editor with its Advanced tuning section (#66, merged in v0.8.0), and the profile manager: create, rename, duplicate, delete and apply, the tray's *Apply profile* menu, and *Use at startup* / *Clear* through one administrator prompt (#67, merged in v0.9.0) |
    | GUI-3 | Planned (M2) | Done: every item of an apply or a return to stock is shown with its outcome and a plain-language explanation; Not enforced shows the value set and the one read back, and Blocked says whether the item is unverified (with a one-shot Apply anyway) or known broken (#65) |
    | GUI-4 | Planned (M2) | In part: the tray icon and close-to-tray, which destroys the webview (#64), and Return to stock in the tray menu (#65). Zero GPU usage when hidden was measured on #22's Tauri spike (0 % in every sample), not yet on this build; the history-graphs ticket (#68) re-measures the footprint. Your call whether that counts as done |
    | GUI-5 | Planned | In part: forced-colours styles, visible focus and a polite live region (#64), and the tuning panel's labelled controls, modal questions with Cancel focused, and announced apply results (#65). A Narrator pass is in [#72](https://github.com/jwh3times/speed-of-light/issues/72), and the audit is #23's last ticket |
