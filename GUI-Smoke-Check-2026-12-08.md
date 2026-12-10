@@ -1,6 +1,6 @@
 # GUI smoke check (2026-12-08)
 
-For [#72](https://github.com/jwh3times/speed-of-light/issues/72), from [#64](https://github.com/jwh3times/speed-of-light/issues/64) (the tray and the dashboard, steps 1 to 12) [#65](https://github.com/jwh3times/speed-of-light/issues/65) (the tuning panel, steps 13 to 18) [#66](https://github.com/jwh3times/speed-of-light/issues/66) (the fan-curve editor, steps 19 to 24) and [#67](https://github.com/jwh3times/speed-of-light/issues/67) (the profile manager and the elevated actions, steps 25 to 31). The GUI core has automated tests, but nothing tests the tray, the window as drawn, or Narrator. This page walks through them.
+For [#72](https://github.com/jwh3times/speed-of-light/issues/72), from [#64](https://github.com/jwh3times/speed-of-light/issues/64) (the tray and the dashboard, steps 1 to 12) [#65](https://github.com/jwh3times/speed-of-light/issues/65) (the tuning panel, steps 13 to 18) [#66](https://github.com/jwh3times/speed-of-light/issues/66) (the fan-curve editor, steps 19 to 24) and [#67](https://github.com/jwh3times/speed-of-light/issues/67) (the profile manager and the elevated actions, steps 25 to 31) and [#68](https://github.com/jwh3times/speed-of-light/issues/68) (the history graphs, steps 32 to 35). The GUI core has automated tests, but nothing tests the tray, the window as drawn, or Narrator. This page walks through them.
 
 It uses **simulated GPUs only**: nothing here writes to your real GPU, so other tuning tools can stay open. Every step runs in an ordinary (not elevated) PowerShell terminal, except optional step 10, the User Account Control prompts in steps 29 to 31, and their clean-up.
 
@@ -268,6 +268,26 @@ Steps 25 to 28 use a console service, so nothing is installed. Steps 29 to 31 in
     - Click **Clear startup profile**, and choose **Yes** at the prompt. Expect `The startup profile is cleared. From the next service start, the GPUs start at stock.`
     - Restart the service as in step 30. The startup profile's **Profile** reads `none`, and **At this start** reads `None set: the GPUs start at stock.`
     - Quit the GUI. Clean up in an elevated terminal: `sol-service uninstall`. Then remove the folder as in **Done when**.
+
+## The history graphs (#68)
+
+These steps need a build at 0.10.0 or later, the first release with #68 (until its PR merges, build its branch, `feat/68-gui-history-graphs`, in step 1 instead of `main`). They use a console service, so nothing is installed. Start from a fresh GUI: quit it from its tray menu, and stop any service still running from the steps above. Then start the service (step 2) and the GUI (step 3) again.
+
+32. **The graphs fill with the window closed.**
+    - Close the window with its **X** straight away, and leave the GUI in the tray for about five minutes.
+    - Open it from the tray and pick the **History** tab, between **Dashboard** and **Tuning**. Each graph already shows about five minutes of lines, from before you opened the window: **Temperature (°C)**, **Clocks (MHz)** with a Core and a Memory line, **Power draw (W)**, **Utilization (%)** and **Fan duty (%)** with one line per fan. The time axis shows your clock time, and the lines move on about once a second.
+    - **Utilization** and **Fan duty** run from 0 to 100 whatever the readings. Under each graph, every line has a summary in words, such as `GPU: now 66 °C; over the last hour 48 to 71 °C`.
+
+33. **A break, never a zero.**
+    - Stop the service in its terminal with **Ctrl+C**, wait about ten seconds, and start it again (step 2).
+    - On **History**, every line has a gap for those seconds, and none drops to 0.
+
+34. **Switch GPU.**
+    - Pick the other simulated GPU in the **GPU** list at the top. The graphs switch to its readings at once, with its own five minutes or more of history; nothing waits for new readings.
+
+35. **Themes and Narrator on the graphs.**
+    - Repeat step 9's light, dark and contrast-theme changes on **History**. The lines, the grid and the axis text stay visible in each, and each line keeps its own dash (solid, dashed, dotted, dash-dot), so two lines differ by more than colour.
+    - With Narrator on (step 12), move through **History**. Narrator reads each graph's heading, such as `Temperature (°C)`, then each line's summary, and skips the drawing itself.
 
 ## Known gaps, not failures
 
