@@ -1,8 +1,8 @@
 # GUI smoke check (2026-12-08)
 
-For [#72](https://github.com/jwh3times/speed-of-light/issues/72), from [#64](https://github.com/jwh3times/speed-of-light/issues/64) (the tray and the dashboard, steps 1 to 12) [#65](https://github.com/jwh3times/speed-of-light/issues/65) (the tuning panel, steps 13 to 18) and [#66](https://github.com/jwh3times/speed-of-light/issues/66) (the fan-curve editor, steps 19 to 24). The GUI core has automated tests, but nothing tests the tray, the window as drawn, or Narrator. This page walks through them.
+For [#72](https://github.com/jwh3times/speed-of-light/issues/72), from [#64](https://github.com/jwh3times/speed-of-light/issues/64) (the tray and the dashboard, steps 1 to 12) [#65](https://github.com/jwh3times/speed-of-light/issues/65) (the tuning panel, steps 13 to 18) [#66](https://github.com/jwh3times/speed-of-light/issues/66) (the fan-curve editor, steps 19 to 24) and [#67](https://github.com/jwh3times/speed-of-light/issues/67) (the profile manager and the elevated actions, steps 25 to 31). The GUI core has automated tests, but nothing tests the tray, the window as drawn, or Narrator. This page walks through them.
 
-It uses **simulated GPUs only**: nothing here writes to your real GPU, so other tuning tools can stay open. Every step runs in an ordinary (not elevated) PowerShell terminal, except optional step 10.
+It uses **simulated GPUs only**: nothing here writes to your real GPU, so other tuning tools can stay open. Every step runs in an ordinary (not elevated) PowerShell terminal, except optional step 10, the User Account Control prompts in steps 29 to 31, and their clean-up.
 
 Exact wording may differ slightly from the text below. A step passes when the screen says the same thing.
 
@@ -204,6 +204,70 @@ These steps start from a fresh service and GUI again. Quit the GUI from its tray
 24. **Themes and Narrator on the editor.**
     - Repeat step 9's light, dark and contrast-theme changes with the curve showing. The line, the points, the floor, the band and the marker stay visible in each, and a focused point's ring shows.
     - With Narrator on (step 12): **Tab** to a point. Narrator reads it as a curve point, for example `Point 2 of 4: 60 °C, 45 %`; the point below the floor adds `runs at 30 % (the driver's minimum)`. Moving it with the arrow keys reads the new values. A refused move is announced.
+
+## The profile manager and the elevated actions (#67)
+
+These steps start from a fresh GUI. Quit it from its tray menu first, and stop any console service still running from the steps above. They need the build from step 1 at 0.9.0 or later, the first release with #67.
+
+Steps 25 to 28 use a console service, so nothing is installed. Steps 29 to 31 install a service with **simulated GPUs only**, through the GUI's own administrator prompts, and remove it at the end. Each of those steps shows a **User Account Control** prompt; nothing else on this page needs an elevated terminal except the clean-up.
+
+25. **The Profiles tab.**
+    - Start the service as in step 13, then the GUI with its own profile folder:
+
+      ```powershell
+      $env:APPDATA = "$env:TEMP\sol-gui-smoke\appdata"
+      sol-gui --pipe \\.\pipe\sol-gui-smoke
+      ```
+
+    - Open the window. There is a third tab, **Profiles**. If you did steps 13 to 18, the profiles you saved there are listed, each with its file name, and a file that isn't a valid profile shows why.
+    - Type `quiet` in the name box and click **Create**. The window switches to **Tuning** with the new profile open for the selected GPU. Back on **Profiles**, `quiet (quiet.toml)` is in the list.
+
+26. **Rename, duplicate and delete.**
+    - On `quiet`, click **Rename…**, type `silent` and confirm. The row reads `silent (silent.toml)`, and an open draft of it follows the new name.
+    - Click **Duplicate**: `silent (copy)` appears beside it, and `silent` is unchanged.
+    - On `silent (copy)`, click **Delete…**. The question `Delete silent (copy).toml?` asks first. Choose **Cancel**: nothing changes. Click **Delete…** again and choose **Delete it**: it's gone.
+    - Optional: open `silent.toml` in Notepad, add a comment line such as `# mine`, and save it. **Rename…** it to `hushed`. The question `Rename silent.toml?` warns that the rewrite loses the text the GUI didn't write. Choose **Save a renamed copy**: `hushed.toml` appears, and `silent.toml` still has your comment.
+
+27. **Apply, from the list and from the tray.**
+    - On **Profiles**, click **Apply** on a profile. With 2 simulated GPUs and no GPU in its target, it asks `Apply to 2 GPUs?` first; confirm, and the result shows on **Tuning**.
+    - Close the window to the tray. Right-click the tray icon: the menu has **Apply profile**, whose submenu lists every valid profile by name. Pick one that fully applies: the window stays closed.
+    - Pick one that doesn't fully apply, such as one with an item Blocked as unverified from step 14 (the service runs without `--allow-unverified`): the window opens on its results.
+    - Optional: with the window showing a question (click **Delete…** on a profile and leave the question open), apply a profile for both GPUs from the tray. The window stays on the delete question, and a line above it reads `<file> wasn't applied: Answer the question the window is asking first.`
+
+28. **Autostart.**
+    - On **Profiles**, **Start Speed of Light in the tray when I log in** is off. Turn it on, then check the entry in an ordinary terminal:
+
+      ```powershell
+      reg query HKCU\Software\Microsoft\Windows\CurrentVersion\Run /v SpeedOfLight
+      ```
+
+      Expect the full path of this `sol-gui.exe` in quotes, then `--background`.
+    - Optional: sign out and back in. The tray icon appears with no window. (It connects to the installed service, so with none installed the banner says so when you open the window.)
+    - Turn the option off. The `reg query` above now says it can't find the value.
+    - Quit the GUI and stop the console service.
+
+29. **Install the service from the GUI.** This registers a service on your machine, with **simulated GPUs only**:
+    - Start the GUI with no `--pipe`, so it looks for the installed service, and tell its install button to use simulated GPUs:
+
+      ```powershell
+      $env:APPDATA = "$env:TEMP\sol-gui-smoke\appdata"
+      sol-gui --install-simulate 1
+      ```
+
+    - The banner says `The Speed of Light service isn't installed.`, with an **Install the service…** button. Click it. A line above the window reads `Installing the service: answer the administrator prompt to go on.`, and a User Account Control prompt asks to run `sol-service.exe`.
+    - First choose **No**. Expect `You said no to the administrator prompt, so nothing changed.`, and the banner stays.
+    - Click **Install the service…** again and choose **Yes**. Expect `The service is installed and running.`, and within a few seconds the dashboard shows one simulated GPU.
+
+30. **Use at startup, then a restart.**
+    - On **Profiles**, click **Use at startup…** on a profile, and choose **Yes** at the prompt. Expect `"<name>" is the startup profile now. It takes effect at the next service start: nothing changes now.` The GPU doesn't change yet.
+    - The row now has a **Startup profile** badge, and the dashboard's startup line reads `<name>: the name of your profile <file>`.
+    - In an elevated terminal, restart the service: `sc.exe stop SpeedOfLight`, then `sc.exe start SpeedOfLight`. The dashboard comes back, and its startup profile's **At this start** reads `Applied at this start.`
+    - Optional, the policy caps: if the installed service has caps (a `max_power_percent` in its service config), **Use at startup…** on a profile past them asks `Use <name> at startup anyway?` first, naming each item the service would refuse.
+
+31. **Clear, and clean up.**
+    - Click **Clear startup profile**, and choose **Yes** at the prompt. Expect `The startup profile is cleared. From the next service start, the GPUs start at stock.`
+    - Restart the service as in step 30. The startup profile's **Profile** reads `none`, and **At this start** reads `None set: the GPUs start at stock.`
+    - Quit the GUI. Clean up in an elevated terminal: `sol-service uninstall`. Then remove the folder as in **Done when**.
 
 ## Known gaps, not failures
 

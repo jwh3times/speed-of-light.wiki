@@ -9,7 +9,7 @@ For [#79](https://github.com/jwh3times/speed-of-light/issues/79), from [#63](htt
 1. Branch from `main`: `git switch -c docs/owner-docs-set-startup-profile`. A docs-only change needs no issue.
 2. **`docs/PRD.md`, PRO-3:** change the status to:
 
-   > Done (`--startup-profile` on `run` and `install`, and `sol-service set-startup-profile <file>` / `--clear` to change or clear it without reinstalling; the installed service applies an administrator-owned copy)
+   > Done (`--startup-profile` on `run` and `install`, and `sol-service set-startup-profile <file>` / `--clear` to change or clear it without reinstalling, which the GUI's *Use at startup* and *Clear startup profile* run through one administrator prompt (#67); the installed service applies an administrator-owned copy)
 
 3. **`SECURITY.md`, "Threat model", the "Admin-owned state" bullet:** its first sentence names only `install`. Replace it with:
 
