@@ -8,17 +8,17 @@ Exact wording may differ slightly from the text below. A step passes when the sc
 
 ## Steps
 
-1. **Get a build.** #65 merged in v0.6.0, #66 in v0.8.0 and #67 in v0.9.0 (their branches are gone), so build `main`.
+1. **Get a build.** #65 merged in v0.6.0, #66 in v0.8.0, #67 in v0.9.0 and #68 in v0.10.0 (their branches are gone), so build `main`.
 
    ```powershell
    cd C:\dev\speed-of-light
    git switch main; git pull
    cargo build --release -p sol-gui -p sol-service -p sol-cli
    $env:Path = "$PWD\target\release;$env:Path"
-   sol-gui --version   # sol-gui 0.9.0 or later
+   sol-gui --version   # sol-gui 0.10.0 or later
    ```
 
-   A release zip, [v0.9.0](https://github.com/jwh3times/speed-of-light/releases/tag/v0.9.0) or later, works the same way: unzip it, `cd` into its folder, and put that folder on `$env:Path`.
+   A release zip, [v0.10.0](https://github.com/jwh3times/speed-of-light/releases/tag/v0.10.0) or later, works the same way: unzip it, `cd` into its folder, and put that folder on `$env:Path`.
 
 2. **Start a console service with simulated GPUs** in its own terminal, and leave it running:
 
@@ -271,7 +271,7 @@ Steps 25 to 28 use a console service, so nothing is installed. Steps 29 to 31 in
 
 ## The history graphs (#68)
 
-These steps need a build at 0.10.0 or later, the first release with #68 (until its PR merges, build its branch, `feat/68-gui-history-graphs`, in step 1 instead of `main`). They use a console service, so nothing is installed. Start from a fresh GUI: quit it from its tray menu, and stop any service still running from the steps above. Then start the service (step 2) and the GUI (step 3) again.
+These steps need the build from step 1 at 0.10.0 or later, the first release with #68. They use a console service, so nothing is installed. Start from a fresh GUI: quit it from its tray menu, and stop any service still running from the steps above. Then start the service (step 2) and the GUI (step 3) again.
 
 32. **The graphs fill with the window closed.**
     - Close the window with its **X** straight away, and leave the GUI in the tray for about five minutes.
