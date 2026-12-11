@@ -1,6 +1,6 @@
 # GUI smoke check (2026-12-08)
 
-For [#72](https://github.com/jwh3times/speed-of-light/issues/72), from [#64](https://github.com/jwh3times/speed-of-light/issues/64) (the tray and the dashboard, steps 1 to 12) [#65](https://github.com/jwh3times/speed-of-light/issues/65) (the tuning panel, steps 13 to 18) [#66](https://github.com/jwh3times/speed-of-light/issues/66) (the fan-curve editor, steps 19 to 24) and [#67](https://github.com/jwh3times/speed-of-light/issues/67) (the profile manager and the elevated actions, steps 25 to 31) and [#68](https://github.com/jwh3times/speed-of-light/issues/68) (the history graphs, steps 32 to 35). The GUI core has automated tests, but nothing tests the tray, the window as drawn, or Narrator. This page walks through them.
+For [#72](https://github.com/jwh3times/speed-of-light/issues/72), from [#64](https://github.com/jwh3times/speed-of-light/issues/64) (the tray and the dashboard, steps 1 to 12) [#65](https://github.com/jwh3times/speed-of-light/issues/65) (the tuning panel, steps 13 to 18) [#66](https://github.com/jwh3times/speed-of-light/issues/66) (the fan-curve editor, steps 19 to 24) and [#67](https://github.com/jwh3times/speed-of-light/issues/67) (the profile manager and the elevated actions, steps 25 to 31) and [#68](https://github.com/jwh3times/speed-of-light/issues/68) (the history graphs, steps 32 to 35) and [#69](https://github.com/jwh3times/speed-of-light/issues/69) (the accessibility pass, steps 36 to 38). The GUI core has automated tests, but nothing tests the tray, the window as drawn, or Narrator. This page walks through them.
 
 It uses **simulated GPUs only**: nothing here writes to your real GPU, so other tuning tools can stay open. Every step runs in an ordinary (not elevated) PowerShell terminal, except optional step 10, the User Account Control prompts in steps 29 to 31, and their clean-up.
 
@@ -288,6 +288,32 @@ These steps need the build from step 1 at 0.10.0 or later, the first release wit
 35. **Themes and Narrator on the graphs.**
     - Repeat step 9's light, dark and contrast-theme changes on **History**. The lines, the grid and the axis text stay visible in each, and each line keeps its own dash (solid, dashed, dotted, dash-dot), so two lines differ by more than colour.
     - With Narrator on (step 12), move through **History**. Narrator reads each graph's heading, such as `Temperature (°C)`, then each line's summary, and skips the drawing itself.
+
+## The accessibility pass (#69)
+
+These steps need a build of `main` with #69's PR merged (its branch, `feat/69-gui-accessibility-audit`, until then). They use a console service, so nothing is installed. Start from a fresh GUI and service as for step 32, with the profile folder of step 13 so the Profiles tab has something to rename and delete.
+
+The full checklist is the **GUI accessibility pass** in [`docs/testing.md`](https://github.com/jwh3times/speed-of-light/blob/main/docs/testing.md#gui-accessibility-pass-manual-gui-5), 18 items. The agent passed items 1 to 7, 9 and 17 through WebView2's remote debugger, and checked items 10 to 12 and 16 in the accessibility tree and 13 and 14 in the live region, without Narrator itself. These steps are the items only a person can check. Use the checklist's numbers when you record a failure.
+
+36. **The tray, by keyboard (item 8).**
+    - Press **Win+B**, then the arrow keys to the Speed of Light icon. If it's hidden in the overflow, **Enter** opens the overflow first.
+    - **Enter** or **Shift+F10** opens its menu. The arrow keys and **Enter** run *Open Speed of Light*, *Apply profile ▸* (its submenu opens with the right arrow) and *Return to stock*. Leave *Quit* for last.
+    - If neither key opens the menu, that's a failure: file it as a `bug`, since the tray library may not handle the keyboard on its own.
+
+37. **Narrator (items 10 to 16).** Turn it on with **Ctrl+Win+Enter**, and walk every tab with **Tab** and the arrow keys.
+    - Each slider is read with its name and range (`From 32 % to 109 %: the driver's range`), each curve point as `Point 2 of 4: 60 °C, 45 %`, each radio with its group (`Unit`, `Who drives the fans`), and the fan editor's live line in whole numbers (`now: 65 °C, fans at 81 %`).
+    - Each GPU card, *Startup profile* and *Backends* is read by its heading, and each reading as its label and value.
+    - On **History**, Narrator skips the drawings and reads each graph's heading and each line's summary.
+    - Apply the same draft twice: Narrator announces the result both times. *Return to stock* is announced too.
+    - Stop the console service with **Ctrl+C**: Narrator says `Nothing is serving …` once. Start it again: `Connected to the service.` once.
+    - Trip the crash guard as in step 8: Narrator reads its banner, and after **Clear** it says the guard was cleared.
+    - Open any question (Close a draft with unsaved changes): Narrator reads its title and its question.
+
+    Turn Narrator off with **Ctrl+Win+Enter**.
+
+38. **Real high contrast (item 18).** Turn on a dark contrast theme with **Left Alt+Left Shift+Print Screen** (or Settings › Accessibility › Contrast themes), then a light one such as **Desert**.
+    - On every tab, every colour comes from the theme. The graphs and the fan curve redraw in its colours when it changes, their lines still differ by dash, the selected curve point and the focused control stand out, and nothing disappears.
+    - Turn high contrast off again the same way.
 
 ## Known gaps, not failures
 
