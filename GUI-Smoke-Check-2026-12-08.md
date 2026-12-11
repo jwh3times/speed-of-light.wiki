@@ -18,7 +18,7 @@ Exact wording may differ slightly from the text below. A step passes when the sc
    sol-gui --version   # sol-gui 0.10.0 or later
    ```
 
-   A release zip, [v0.10.0](https://github.com/jwh3times/speed-of-light/releases/tag/v0.10.0) or later, works the same way: unzip it, `cd` into its folder, and put that folder on `$env:Path`.
+   A release zip, [v0.10.3](https://github.com/jwh3times/speed-of-light/releases/tag/v0.10.3) or later, works the same way: unzip it, `cd` into its folder, and put that folder on `$env:Path`.
 
 2. **Start a console service with simulated GPUs** in its own terminal, and leave it running:
 
@@ -291,7 +291,7 @@ These steps need the build from step 1 at 0.10.0 or later, the first release wit
 
 ## The accessibility pass (#69)
 
-These steps need a build of `main` with #69's PR merged (its branch, `feat/69-gui-accessibility-audit`, until then). They use a console service, so nothing is installed. Start from a fresh GUI and service as for step 32, with the profile folder of step 13 so the Profiles tab has something to rename and delete.
+These steps need the build from step 1 at 0.10.3 or later, the first release with #69. They use a console service, so nothing is installed. Start from a fresh GUI and service as for step 32, with the profile folder of step 13 so the Profiles tab has something to rename and delete.
 
 The full checklist is the **GUI accessibility pass** in [`docs/testing.md`](https://github.com/jwh3times/speed-of-light/blob/main/docs/testing.md#gui-accessibility-pass-manual-gui-5), 18 items. The agent passed items 1 to 7, 9 and 17 through WebView2's remote debugger, and checked items 10 to 12 and 16 in the accessibility tree and 13 and 14 in the live region, without Narrator itself. These steps are the items only a person can check. Use the checklist's numbers when you record a failure.
 
