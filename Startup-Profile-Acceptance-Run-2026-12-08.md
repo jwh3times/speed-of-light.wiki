@@ -5,7 +5,8 @@ For [#78](https://github.com/jwh3times/speed-of-light/issues/78), from [#63](htt
 - refusing when the service isn't installed;
 - a missing or invalid file changing nothing;
 - a good file replacing the startup profile in a folder only administrators own, and taking effect only at the next start;
-- `--clear` removing it.
+- `--clear` removing it;
+- from v0.11.0 ([#106](https://github.com/jwh3times/speed-of-light/issues/106)), `sol status` showing a change at once as what the next start applies, which means the running service reads its stored copy back as trusted (only administrators can change it). The hermetic tests can't check that, because a test's own files are never administrator-owned. On an older build, skip the checks marked **v0.11.0+**.
 
 The unelevated refusal was already checked by hand: both forms print the "needs an elevated terminal" message and exit 1.
 
@@ -27,6 +28,8 @@ Exact wording may differ slightly from the text below. A step passes when its ou
    sol-service --version   # sol-service 0.7.0
    sol-service set-startup-profile --help
    ```
+
+   To include the **v0.11.0+** checks, use the first `v0.11.*` release instead (the version in the file names changes to match).
 
    Or build `main` instead: `git switch main`, `git pull`, `cargo build --release`, then `$env:Path = "$PWD\target\release;$env:Path"`.
 
@@ -89,6 +92,7 @@ Exact wording may differ slightly from the text below. A step passes when its ou
    Expect:
    - `the startup profile is now a copy of ...second.toml (editing the original later changes nothing); the service applies it when it next starts, and nothing changes now`;
    - `sol status` still says `startup profile: First, ...`: nothing was applied;
+   - **v0.11.0+:** the next line of `sol status` reads `at the next start: Second (set since this start)`. If it says `REJECTED` instead, the service doesn't trust its own stored copy: that's a failure;
    - the stored file holds `name = "Second"`;
    - the folder's owner is `BUILTIN\Administrators`;
    - on both the folder and the file, `NT AUTHORITY\SYSTEM` and `BUILTIN\Administrators` have full control (`F`) and `BUILTIN\Users` only read (`RX` or `R`), with nothing marked `(I)` inherited and no other user or group.
@@ -100,7 +104,7 @@ Exact wording may differ slightly from the text below. A step passes when its ou
    sol status
    ```
 
-   Expect `startup profile: Second, ...`.
+   Expect `startup profile: Second, ...` (**v0.11.0+:** with no `at the next start` line, since the next start is this one again).
 
 7. **Editing the original changes nothing.**
 
@@ -116,6 +120,7 @@ Exact wording may differ slightly from the text below. A step passes when its ou
    ```powershell
    sol-service set-startup-profile --clear
    Test-Path "$env:ProgramData\SpeedOfLight\startup-profile.toml"
+   sol status
    sol-service set-startup-profile --clear
    Restart-Service SpeedOfLight
    sol status
@@ -123,8 +128,9 @@ Exact wording may differ slightly from the text below. A step passes when its ou
 
    Expect:
    - `removed the startup profile: from its next start, the service applies none`, then `False`;
+   - the first `sol status` still says `startup profile: Second, ...`, and (**v0.11.0+**) its next line reads `at the next start: none (cleared since this start)`;
    - the second `--clear` says `there was no startup profile to remove` and succeeds;
-   - after the restart, `startup profile: none`.
+   - after the restart, `startup profile: none`, with no `at the next start` line.
 
 9. **Neither or both is refused.**
 
