@@ -241,7 +241,7 @@ Steps 25 to 28 use a console service, so nothing is installed. Steps 29 to 31 in
       reg query HKCU\Software\Microsoft\Windows\CurrentVersion\Run /v SpeedOfLight
       ```
 
-      Expect the full path of this `sol-gui.exe` in quotes, then `--background`.
+      Expect the full path of this `sol-gui.exe`, in quotes when it has a space, then `--background`.
     - Optional: sign out and back in. The tray icon appears with no window. (It connects to the installed service, so with none installed the banner says so when you open the window.)
     - Turn the option off. The `reg query` above now says it can't find the value.
     - Quit the GUI and stop the console service.
