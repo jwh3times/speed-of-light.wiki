@@ -298,8 +298,8 @@ The full checklist is the **GUI accessibility pass** in [`docs/testing.md`](http
 
 36. **The tray, by keyboard (item 8).**
     - Press **Win+B**, then the arrow keys to the Speed of Light icon. If it's hidden in the overflow, **Enter** opens the overflow first.
-    - **Enter** or **Shift+F10** opens its menu. The arrow keys and **Enter** run *Open Speed of Light*, *Apply profile ▸* (its submenu opens with the right arrow) and *Return to stock*. Leave *Quit* for last.
-    - If neither key opens the menu, that's a failure: file it as a `bug`, since the tray library may not handle the keyboard on its own.
+    - **Enter** opens the window, as a left click does: close the window first to see it. **Shift+F10** (or the menu key) opens its menu, as a right click does. The arrow keys and **Enter** run *Open Speed of Light*, *Apply profile ▸* (its submenu opens with the right arrow) and *Return to stock*. Leave *Quit* for last.
+    - If Shift+F10 doesn't open the menu, that's a failure: file it as a `bug`, with the Windows build. (#107 was filed from the earlier wording, which expected Enter to open the menu; it didn't reproduce.)
 
 37. **Narrator (items 10 to 16).** Turn it on with **Ctrl+Win+Enter**, and walk every tab with **Tab** and the arrow keys.
     - Each slider is read with its name and range (`From 32 % to 109 %: the driver's range`), each curve point as `Point 2 of 4: 60 °C, 45 %`, each radio with its group (`Unit`, `Who drives the fans`), and the fan editor's live line in whole numbers (`now: 65 °C, fans at 81 %`).
