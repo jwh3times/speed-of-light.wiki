@@ -260,13 +260,14 @@ Steps 25 to 28 use a console service, so nothing is installed. Steps 29 to 31 in
 
 30. **Use at startup, then a restart.**
     - On **Profiles**, click **Use at startup…** on a profile, and choose **Yes** at the prompt. Expect `"<name>" is the startup profile now. It takes effect at the next service start: nothing changes now.` The GPU doesn't change yet.
-    - The row now has a **Startup profile** badge, and the dashboard's startup line reads `<name>: the name of your profile <file>`.
-    - In an elevated terminal, restart the service: `sc.exe stop SpeedOfLight`, then `sc.exe start SpeedOfLight`. The dashboard comes back, and its startup profile's **At this start** reads `Applied at this start.`
+    - At once, without a restart: the row has a **Startup profile** badge and **Clear startup profile** is offered. The dashboard's startup profile still reads **Profile** `none` and **At this start** `None set: the GPUs start at stock.` (nothing was applied), with a new row, **At the next start**: `"<name>", set since this start: the service applies it when it next starts.` This needs 0.11.0 or later; before it, the badge and the dashboard waited for the restart ([#106](https://github.com/jwh3times/speed-of-light/issues/106)).
+    - In an elevated terminal, restart the service: `sc.exe stop SpeedOfLight`, then `sc.exe start SpeedOfLight`. The dashboard comes back: its startup profile's **Profile** reads `<name>: the name of your profile <file>`, **At this start** reads `Applied at this start.`, and the **At the next start** row is gone.
     - Optional, the policy caps: if the installed service has caps (a `max_power_percent` in its service config), **Use at startup…** on a profile past them asks `Use <name> at startup anyway?` first, naming each item the service would refuse.
 
 31. **Clear, and clean up.**
     - Click **Clear startup profile**, and choose **Yes** at the prompt. Expect `The startup profile is cleared. From the next service start, the GPUs start at stock.`
-    - Restart the service as in step 30. The startup profile's **Profile** reads `none`, and **At this start** reads `None set: the GPUs start at stock.`
+    - At once (0.11.0 or later): the badge goes and **Clear startup profile** is no longer offered. The dashboard still reads **At this start** `Applied at this start.`, and **At the next start** reads `None, cleared since this start: the GPUs start at stock from the next start.`
+    - Restart the service as in step 30. The startup profile's **Profile** reads `none`, **At this start** reads `None set: the GPUs start at stock.`, and there is no **At the next start** row.
     - Quit the GUI. Clean up in an elevated terminal: `sol-service uninstall`. Then remove the folder as in **Done when**.
 
 ## The history graphs (#68)
