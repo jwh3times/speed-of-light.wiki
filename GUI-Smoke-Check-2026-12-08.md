@@ -36,8 +36,8 @@ Exact wording may differ slightly from the text below. A step passes when the sc
 
 4. **The tray.**
    - Hover over the icon. The tooltip reads `Speed of Light`, then one line per GPU: `Simulated GPU …: <temperature> °C, firmware control`.
-   - Right-click it. The menu has **Open**, **Return to stock** and **Quit**.
-   - Click **Open**, or left-click the icon. The window opens.
+   - Right-click it. The menu has **Open Speed of Light**, **Apply profile** (a submenu of your saved profiles, or a greyed-out `No saved profiles`), **Return to stock** and **Quit**.
+   - Click **Open Speed of Light**, or left-click the icon. The window opens.
 
 5. **The dashboard shows every field.** For each simulated GPU, check that the card shows:
    - its readings: Temperature, Core clock, Memory clock, Power draw, Power limit, GPU utilization, Memory controller, VRAM, one line per fan and the P-state;
