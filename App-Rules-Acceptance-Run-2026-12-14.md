@@ -32,7 +32,7 @@ Exact wording may differ slightly from the text below. A step passes when it say
    Set-Content "$p\acceptance-desk.toml" "schema = 1`nname = `"acceptance-desk`"`n`n[power]`npercent = 80`n"
    ```
 
-   If `%APPDATA%\SpeedOfLight\app-rules.toml` already exists, copy it aside first and put it back in step 12.
+   If `%APPDATA%\SpeedOfLight\app-rules.toml` already exists, copy it aside first and put it back in step 13.
 
 3. **Start the service and the GUI.**
 
@@ -65,7 +65,13 @@ Exact wording may differ slightly from the text below. A step passes when it say
 
 11. **A broken rules file is never saved over.** Open `%APPDATA%\SpeedOfLight\app-rules.toml` in an editor, add a line `colour = "red"` at the top, and save. Start the GUI again. Expected: the *App rules* section shows `app-rules.toml can't be read: ...`, the toggle is disabled, and **Add** is greyed out. The file still has your `colour` line. Remove the line: within 2 seconds the rules come back.
 
-12. **Clean up.** Stop the service with Ctrl+C in **Service**, quit the GUI, then delete the two test profiles and the rules file (or put your own rules file back):
+12. **Accessibility of the new controls.** `docs/testing.md`'s *GUI accessibility pass* is rerun when the GUI's screens or tray change. With the rules from step 8 still in the file, check just the new parts:
+    - **Keyboard, no mouse.** On the Profiles tab, Tab reaches *Automatic switching*, the Application box, Browse, Profile and **Add**, then each rule's profile picker and **Remove**, all with a visible focus ring. Typing `notepad.exe` and pressing Enter adds the rule. After a rule's profile is changed or **Remove** is pressed, the focus stays on that row's controls, or moves to the next rule's, not the top of the window.
+    - **Narrator** (Ctrl+Win+Enter). Each rule is read as a group named by its application. The **Switched now** badge and a missing-profile warning are read. The checkbox reads as *Automatic switching*, checked or not.
+    - **High contrast** (Left Alt+Left Shift+Print Screen). The section, its warning text and the badge stay readable.
+    - **Tray.** With the tray menu open by keyboard (Win+B, the arrow keys to the icon, Shift+F10), the arrow keys reach **Automatic switching**, and Enter toggles it.
+
+13. **Clean up.** Stop the service with Ctrl+C in **Service**, quit the GUI, then delete the two test profiles and the rules file (or put your own rules file back):
 
     ```powershell
     Remove-Item "$env:APPDATA\SpeedOfLight\profiles\acceptance-*.toml"
