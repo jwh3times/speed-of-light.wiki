@@ -23,16 +23,16 @@ It uses **simulated GPUs**: nothing here touches your real GPU, so other tuning 
    ```
 
    Wait about three seconds, then press **Ctrl+C** once. Expected:
-   - it prints `stopping after this sample; press Ctrl+C again to stop at once and lose it`, then `wrote ...\test.json` and `recording interrupted; saved ...\test.json`;
+   - it prints `stopping after this sample; press Ctrl+C again to stop at once, leaving it unfinished`, then `wrote ...\test.json` and `recording interrupted; saved ...\test.json`;
    - `$LASTEXITCODE` is `0`;
    - `sol recording inspect test.json` shows `interrupted: stopped early, as by Ctrl+C` and a few samples, and `sol recording validate test.json` says it's valid.
 
 4. **Ctrl+Break does the same.** Run step 3's command again with `--out break.json`, and press **Ctrl+Break** (on keyboards without a Break key it may be Ctrl+Fn+B or Ctrl+Fn+P; not verified which yours uses; skip this step if you have none). Expected: the same output for `break.json`, exit code `0`.
 
 5. **A second Ctrl+C stops at once.** Run it again with `--out twice.json`, and press **Ctrl+C twice**, quickly. Expected:
-   - the first press prints the "stopping after this sample" line, and the second prints `stopped at once; the segment being written is lost`;
+   - the first press prints the "stopping after this sample" line, and the second prints `stopped at once; the segment being written is left unfinished, as a .partial file beside it: recover its samples with sol recording recover` (on v0.20.0, `stopped at once; the segment being written is lost`);
    - `$LASTEXITCODE` is `130`;
-   - `twice.json` usually doesn't exist (the segment being written is lost). If the first press had already finished saving before the second, `twice.json` exists and validates; that is fine too: the point is that it stops at once.
+   - `twice.json` usually doesn't exist: from v0.21.0, `twice.json.partial` holds what was written, and `sol recording recover twice.json.partial --out recovered.json` recovers it (on v0.20.0 it was lost). If the first press had already finished saving before the second, `twice.json` exists and validates; that is fine too: the point is that it stops at once.
 
 6. **With a storage budget.** Run `sol record --simulate 1 --continuous --max-storage-mib 64 --out budget.json`, wait a few seconds, press Ctrl+C once. Expected: as step 3, and `sol recording inspect budget.json` shows a `Rolling retention: kept within a 64 MiB storage budget` line.
 
