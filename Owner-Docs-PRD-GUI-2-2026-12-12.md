@@ -2,7 +2,7 @@
 
 For [#112](https://github.com/jwh3times/speed-of-light/issues/112), from [#106](https://github.com/jwh3times/speed-of-light/issues/106). `docs/PRD.md` is yours to edit. Its GUI-2 row still notes that the startup profile the GUI shows lags a change until the service restarts. The #106 fix removes that lag, so once it merges the note is out of date.
 
-**Wait for:** the #106 fix merged to `main` (0.11.0). Until then the note is accurate.
+**To do.** The #106 fix shipped in [#113](https://github.com/jwh3times/speed-of-light/pull/113) with v0.11.0. The owner can now remove the lag note from GUI-2.
 
 ## Steps
 

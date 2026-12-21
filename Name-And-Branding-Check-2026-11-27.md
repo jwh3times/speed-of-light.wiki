@@ -1,5 +1,7 @@
 # Name and branding check (2026-11-27)
 
+**Done 2026-12-18.** The owner chose to retain Speed of Light and the `sol` prefix. [ADR 0010](https://github.com/jwh3times/speed-of-light/blob/main/docs/adr/0010-keep-the-name-speed-of-light.md) records the decision and the cost of renaming existing installations.
+
 For [#21](https://github.com/jwh3times/speed-of-light/issues/21). The issue holds why a human is needed, the prerequisites, the options and their consequences, and what counts as done; this page holds the steps.
 
 ## Steps
