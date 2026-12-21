@@ -1,6 +1,6 @@
 # Selftest recording capture (2026-12-20)
 
-For [#184](https://github.com/jwh3times/speed-of-light/issues/184), from [#154](https://github.com/jwh3times/speed-of-light/issues/154) (to ship in v0.23.0). `sol selftest --write --record <file>` saves every call the selftest makes to the GPU: each change and its exact value, each read-back, what the driver returned and how long each call took. It's redacted as it's taken: the GPU's identifier becomes a `gpu:` pseudonym and driver messages are dropped. It has only been tested on simulated GPUs. This check records a real one, which means a write to real hardware, and only you run that.
+For [#184](https://github.com/jwh3times/speed-of-light/issues/184), from [#154](https://github.com/jwh3times/speed-of-light/issues/154) (released in v0.23.0). `sol selftest --write --record <file>` saves every call the selftest makes to the GPU: each change and its exact value, each read-back, what the driver returned and how long each call took. It's redacted as it's taken: the GPU's identifier becomes a `gpu:` pseudonym and driver messages are dropped. It has only been tested on simulated GPUs. This check records a real one, which means a write to real hardware, and only you run that.
 
 **What it changes:** for a few seconds each, the power limit, the core and memory clock offsets and the fan duty, each put back afterwards, as the selftest for [#14](https://github.com/jwh3times/speed-of-light/issues/14) did. Recording adds no call of its own.
 
