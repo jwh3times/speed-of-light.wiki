@@ -34,3 +34,4 @@ Actions only the maintainer can take, each with its issue. Pages keep their name
 | [Cloudflare site setup](Cloudflare-Site-Setup-2026-12-21) | [#197](https://github.com/jwh3times/speed-of-light/issues/197) | Done on 2026-12-22 with v0.24.7 |
 | [Live download and repository profile](Verify-Download-Site-2026-12-21) | [#198](https://github.com/jwh3times/speed-of-light/issues/198) | ZIP checksum verified. Check the download with JavaScript disabled and update the repository profile. |
 | [Rotate the Cloudflare deployment token](Rotate-Cloudflare-Site-Token-2026-12-22) | [#202](https://github.com/jwh3times/speed-of-light/issues/202) | Before expiry on 2027-03-22 |
+| [Owner-only docs: PRD MON-5 after sol record](Owner-Docs-PRD-MON-5-2026-12-22) | [#205](https://github.com/jwh3times/speed-of-light/issues/205) | To do (decision; can share a PR with #79, #112, #116, #127 and #133) |
