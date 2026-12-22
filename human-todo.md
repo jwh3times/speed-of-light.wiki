@@ -33,3 +33,4 @@ Actions only the maintainer can take, each with its issue. Pages keep their name
 | [Read-only NVIDIA recording](NVIDIA-Recording-Capture-2026-12-21) | [#188](https://github.com/jwh3times/speed-of-light/issues/188) | To do (v0.24.0 or later, read-only) |
 | [Cloudflare site setup](Cloudflare-Site-Setup-2026-12-21) | [#197](https://github.com/jwh3times/speed-of-light/issues/197) | To do before the first deploy |
 | [Live download and repository profile](Verify-Download-Site-2026-12-21) | [#198](https://github.com/jwh3times/speed-of-light/issues/198) | Blocked by [#197](https://github.com/jwh3times/speed-of-light/issues/197), then wait for the first successful deploy |
+| [Rotate the Cloudflare deployment token](Rotate-Cloudflare-Site-Token-2026-12-22) | [#202](https://github.com/jwh3times/speed-of-light/issues/202) | Before expiry on 2027-03-22 |
