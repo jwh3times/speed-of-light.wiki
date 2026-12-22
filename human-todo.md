@@ -36,4 +36,4 @@ Actions only the maintainer can take, each with its issue. Pages keep their name
 | [Rotate the Cloudflare deployment token](Rotate-Cloudflare-Site-Token-2026-12-22) | [#202](https://github.com/jwh3times/speed-of-light/issues/202) | Before expiry on 2027-03-22 |
 | [Owner-only docs: PRD MON-5 after sol record](Owner-Docs-PRD-MON-5-2026-12-22) | [#205](https://github.com/jwh3times/speed-of-light/issues/205) | To do (decision; can share a PR with #79, #112, #116, #127 and #133) |
 | [Owner-only docs: PRD TUN-1 and TUN-2](Owner-Docs-PRD-TUN-1-TUN-2-2026-12-22) | [#206](https://github.com/jwh3times/speed-of-light/issues/206) | To do (can share a PR with #79, #112, #116, #127, #133 and #205) |
-| [GUI theme acceptance run](GUI-Theme-Acceptance-Run-2026-12-22) | [#207](https://github.com/jwh3times/speed-of-light/issues/207) | To do ([#166](https://github.com/jwh3times/speed-of-light/issues/166) is on its branch, not merged yet) |
+| [GUI theme acceptance run](GUI-Theme-Acceptance-Run-2026-12-22) | [#207](https://github.com/jwh3times/speed-of-light/issues/207) | To do ([#166](https://github.com/jwh3times/speed-of-light/issues/166) is out in v0.24.11; use it or later) |

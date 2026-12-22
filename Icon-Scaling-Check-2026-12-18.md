@@ -8,11 +8,11 @@ It uses a **console service on one simulated GPU**: nothing here writes to your 
 
 ## Steps
 
-1. **Get a build with the new icon.** Use the first release that contains #163, or build the branch before it merges:
+1. **Get a build with the new icon.** Use v0.15.2 or later, which contain #163, or build `main`:
 
    ```powershell
-   git fetch origin
-   git switch feat/163-brand-kit   # or main, once #163 has merged
+   git switch main
+   git pull --ff-only
    cargo build --release -p sol-gui -p sol-service
    $env:Path = "$PWD\target\release;$env:Path"
    ```

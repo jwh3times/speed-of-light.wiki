@@ -8,14 +8,14 @@ It uses **console services on simulated GPUs**: nothing here writes to your real
 
 ## Set up
 
-1. **Get a build with the theme.** Use the first release that contains #166, or build the branch `feat/166-gui-brand-theme` (or `main`, once it has merged):
+1. **Get a build with the theme.** #166 is merged ([PR #208](https://github.com/jwh3times/speed-of-light/pull/208)) and released in v0.24.11. Download that version's zip, or a later one's, from the [releases page](https://github.com/jwh3times/speed-of-light/releases), check its hash against `SHA256SUMS.txt`, unzip it, `cd` into its folder and run `$env:Path = "$PWD;$env:Path"`.
+
+   To build `main` instead:
 
    ```powershell
    cargo build --release -p sol-gui -p sol-service
    $env:Path = "$PWD\target\release;$env:Path"
    ```
-
-   With a release zip instead, check its hash against `SHA256SUMS.txt`, unzip it, `cd` into its folder and run `$env:Path = "$PWD;$env:Path"`.
 
 2. **Quit any running copy of the GUI** from the tray. Only one runs at a time.
 
@@ -41,7 +41,7 @@ Do steps 5 to 13 once in **dark** mode and once in **light** mode (Settings > Pe
 
 5. **The header.** The split S is beside the name: orange in dark mode, near-black in light mode. *Return to stock* is a filled grey button, on every tab.
 6. **The tabs.** Each has an icon and its name. The selected one has an orange underline.
-7. **Every screen** (Dashboard, History, Tuning, Profiles): the text reads clearly, cards and boxes stand out from the background, and no part looks left over from the old theme.
+7. **Every screen** (Dashboard, History, Tuning, Profiles): the text reads clearly, cards and boxes stand out from the background, borders show, the focus ring shows as you press Tab, and no part looks left over from the old theme.
 8. **Orange.** In Tuning, **Apply** is the only orange button in the window.
 9. **Results.** Press **Apply** in Tuning. Expected: *Not enforced* in amber for the power limit and the offset, with the value wanted and the one read back, and *Applied* in green (mint) for the fan curve. Each has an icon and its label. Then press **Return to stock**: every item is *Applied*.
 10. **Blocked.** Stop the service (Ctrl+C) and start it again without `--allow-unverified`. **Apply** again: *Blocked* in amber, with **Apply anyway…** and **Open the hardware-report guide**. **Apply anyway…** opens a dialog with the focus on *Cancel*. Cancel it.
@@ -61,7 +61,7 @@ Then, in either mode:
 15. **A narrow window.** Drag the window to its smallest width. The four tabs stay on one line, and nothing is cut off on the right on any screen.
 16. **200 % zoom.** The window has no zoom keys, so set the display scale to 200 % (Settings > System > Display > Scale) and check the window at its opening size and at its narrowest. Everything can still be reached by scrolling down only.
 17. **A dialog.** On Profiles, press **Delete…**, then *Cancel*. The dialog stands out from the dimmed window behind it.
-18. **High contrast.** Turn on a dark contrast theme (Settings > Accessibility > Contrast themes, for example *Night sky*), then a light one (*Desert*). Repeat steps 5 to 13 in each, with these differences: every colour is one of the theme's, only the selected tab is underlined, *Return to stock* and *Apply* are outlined buttons with their icon showing, and the graphs and the fan curve are redrawn in the theme's colours when it changes.
+18. **High contrast.** Turn on a dark contrast theme (Settings > Accessibility > Contrast themes, for example *Night sky*), then a light one (*Desert*). Repeat steps 5 to 13 in each, with these differences: every colour is one of the theme's, only the selected tab is underlined, *Return to stock* and *Apply* are outlined buttons with their icon showing, the graphs and the fan curve are redrawn in the theme's colours when it changes, the selected curve point and the focused control stand out, and nothing disappears.
 19. **Narrator** (Ctrl+Win+Enter). Move through the tabs, the header and a result. It reads the same words as on screen (*Dashboard, tab*, *Return to stock, button*, *Not enforced: power limit …*) and never mentions an icon or a graphic.
 
 **Not covered by a simulated GPU:** *Failed* (rose) and *Rejected* (amber). A driver error can't be made from the command line. An agent drew both with test data in light, dark and emulated high contrast, and they use the same layout as the others.
