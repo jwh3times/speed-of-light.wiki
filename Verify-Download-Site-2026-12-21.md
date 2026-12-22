@@ -1,5 +1,7 @@
 # Check the live download and repository profile
 
+On 2026-12-22 the [v0.24.7 deployment](https://github.com/jwh3times/speed-of-light/actions/runs/51087348178/job/157752571291) published the [download page](https://speed-of-light.jerryholland00.workers.dev/). The downloaded ZIP matched the page and release checksums. The private-window check with JavaScript disabled and the repository profile updates remain open. If a newer release has shipped, repeat the checksum comparison for that release.
+
 [Verification issue](https://github.com/jwh3times/speed-of-light/issues/198) · [Release integration](https://github.com/jwh3times/speed-of-light/issues/165) · [Setup prerequisite](https://github.com/jwh3times/speed-of-light/issues/197)
 
 1. The repository maintainer needs admin access. Finish [Cloudflare setup](Cloudflare-Site-Setup-2026-12-21) first. Wait until the latest release's **Deploy download site** job reports deployment in its summary. A green release alone is insufficient. Copy the HTTPS URL from the Wrangler log.
